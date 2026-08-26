@@ -4,7 +4,7 @@ Isabelle/HOL theory files and proofs for the formal verification of the uC/OS-II
 
 ## Structure
 
-`
+```
 micrium-ucos-iii-usersmanual.pdf   uC/OS-III official User's Manual (reference)
 thy/                              Isabelle/HOL theory files
   ROOT                            Isabelle session definitions
@@ -19,7 +19,7 @@ thy/                              Isabelle/HOL theory files
     UcosMem_C_Real_Translation.thy           Source impl. (real)
     UcosMem_C_Refinement.thy                Refinement II: C-level proofs
     UcosMem_EndToEnd_Properties.thy          End-to-end correctness
-`
+```
 
 ## Requirements
 
