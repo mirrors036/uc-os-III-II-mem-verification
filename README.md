@@ -4,20 +4,25 @@ Isabelle/HOL theory files and proofs for the formal verification of the uC/OS-II
 
 ## Structure
 
-- `UcosMemAbstract.thy` — Abstract specification layer
-- `UcosMemModel_H.thy` — Executable specification layer (from Haskell prototype)
-- `UcosMemSupport.thy` — Auxiliary definitions
-- `UcosMemRefinement.thy` — Refinement I: abstract vs. executable specification
-- `UcosMemRefinement_Helpers.thy` — Refinement helper lemmas
-- `UcosMem_Safety_Liveness.thy` — Safety and liveness properties
-- `c/` — C-level refinement and end-to-end properties
-  - `UcosMem_C_Generated_Translation.thy` — Executable implementation (generated side)
-  - `UcosMem_C_Real_Translation.thy` — Source implementation (real side)
-  - `UcosMem_C_Refinement.thy` — Refinement II: C-level refinement proofs
-  - `UcosMem_EndToEnd_Properties.thy` — End-to-end correctness properties
+`
+micrium-ucos-iii-usersmanual.pdf   uC/OS-III official User's Manual (reference)
+thy/                              Isabelle/HOL theory files
+  ROOT                            Isabelle session definitions
+  UcosMemAbstract.thy             Abstract specification layer
+  UcosMemModel_H.thy              Executable specification (from Haskell)
+  UcosMemSupport.thy              Auxiliary definitions
+  UcosMemRefinement.thy           Refinement I: abstract vs. executable spec
+  UcosMemRefinement_Helpers.thy   Refinement helper lemmas
+  UcosMem_Safety_Liveness.thy     Safety and liveness properties
+  c/                              C-level refinement and end-to-end
+    UcosMem_C_Generated_Translation.thy      Executable impl. (generated)
+    UcosMem_C_Real_Translation.thy           Source impl. (real)
+    UcosMem_C_Refinement.thy                Refinement II: C-level proofs
+    UcosMem_EndToEnd_Properties.thy          End-to-end correctness
+`
 
 ## Requirements
 
 - Isabelle2022 (or later)
 - AutoCorres (for C-level theories)
-- `ROOT` file defines two sessions: `UcosMemProof` and `UcosMemCRefinement`
+- `thy/ROOT` defines two sessions: `UcosMemProof` and `UcosMemCRefinement`
