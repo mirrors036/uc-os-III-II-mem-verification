@@ -1,0 +1,11 @@
+﻿## Isabelle
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
+*~
+.browser_info/
+.heaps/
+.output

@@ -1,0 +1,319 @@
+term "os_mem_from_hs.OSMemGet_HS'"
+"os_mem_from_hs.OSMemGet_HS'"
+  :: "AnonStruct1' ptr
+      ⇒ 32 signed word ptr
+         ⇒ (lifted_globals, 64 signed word ptr) nondet_monad"
+
+thm os_mem_from_hs.OSMemGet_HS'_def
+os_mem_from_hs.OSMemGet_HS' ?pMem ?outErr ≡
+condition (λs. ?pMem = NULL)
+  (do guard
+       (λs. is_valid_w32 s (PTR_COERCE(32 signed word → 32 word) ?outErr));
+      modify
+       (heap_w32_update
+         (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                   SCAST(32 signed → 32) MEM_ERR_INVALID_P_MEM)));
+      return NULL
+   od)
+  (do guard (λs. is_valid_AnonStruct1' s ?pMem);
+      condition (λs. sint (freeLen_C (heap_AnonStruct1' s ?pMem)) ≤ 0)
+        (do guard
+             (λs. is_valid_w32 s
+                    (PTR_COERCE(32 signed word → 32 word) ?outErr));
+            modify
+             (heap_w32_update
+               (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                         SCAST(32 signed → 32) MEM_ERR_NO_FREE_BLKS)));
+            return NULL
+         od)
+        (do blk <-
+            gets (λs. sint (freeArray_C (heap_AnonStruct1' s ?pMem).[0]));
+            i <-
+            whileLoop (λi s. i < sint (freeLen_C (heap_AnonStruct1' s ?pMem)))
+              (λi. do guard (λs. i < 257);
+                       guard (λs. 0 < i);
+                       guard (λs. i < 256);
+                       guard (λs. is_valid_AnonStruct1' s ?pMem);
+                       guard (λs. LONG_MIN < i);
+                       modify
+                        (heap_AnonStruct1'_update
+                          (λa. a(?pMem :=
+                                    freeArray_C_update
+                                     (λa.
+ Arrays.update a (unat (word_of_int i - 1)) (a.[unat (word_of_int i)]))
+                                     (a ?pMem))));
+                       return (i + 1)
+                    od)
+             1;
+            guard (λs. is_valid_AnonStruct1' s ?pMem);
+            guard
+             (λs. - 9223372036854775808
+                   < sint (freeLen_C (heap_AnonStruct1' s ?pMem)));
+            guard
+             (λs. sint (freeLen_C (heap_AnonStruct1' s ?pMem))
+                   ≤ 9223372036854775808);
+            modify
+             (heap_AnonStruct1'_update
+               (λa. a(?pMem := freeLen_C_update (λa. a - 1) (a ?pMem))));
+            modify
+             (λs. heap_AnonStruct1'_update
+                    (λa. a(?pMem :=
+                              memNbrFree_C_update
+                               (λa. freeLen_C (heap_AnonStruct1' s ?pMem))
+                               (a ?pMem)))
+                    s);
+            ret' <- gets_the (os_mem_from_hs.headAddr' ?pMem);
+            guard (λs. is_valid_AnonStruct1' s ?pMem);
+            modify
+             (heap_AnonStruct1'_update
+               (λa. a(?pMem := memFreeListPtr_C_update (λa. ret') (a ?pMem))));
+            guard
+             (λs. is_valid_w32 s
+                    (PTR_COERCE(32 signed word → 32 word) ?outErr));
+            modify
+             (heap_w32_update
+               (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                         SCAST(32 signed → 32) MEM_ERR_NONE)));
+            return
+             (PTR(64 signed word) (SCAST(64 signed → 32) (word_of_int blk)))
+         od)
+   od)
+
+
+
+term "os_mem_from_hs.OSMemCreate_HS'"
+"os_mem_from_hs.OSMemCreate_HS'"
+  :: "AnonStruct1' ptr
+      ⇒ 64 signed word ptr
+         ⇒ 64 signed word ptr
+            ⇒ int
+               ⇒ int
+                  ⇒ 32 signed word ptr ⇒ (lifted_globals, unit) nondet_monad"
+
+thm os_mem_from_hs.OSMemCreate_HS'_def
+os_mem_from_hs.OSMemCreate_HS' ?mem ?pName ?pAddr ?nBlks ?blkSize ?outErr ≡
+condition (λs. ?pAddr = NULL)
+  (do guard
+       (λs. is_valid_w32 s (PTR_COERCE(32 signed word → 32 word) ?outErr));
+      modify
+       (heap_w32_update
+         (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                   SCAST(32 signed → 32) MEM_ERR_INVALID_P_ADDR)))
+   od)
+  condition (λs. ?nBlks < 2)
+    (do guard
+         (λs. is_valid_w32 s (PTR_COERCE(32 signed word → 32 word) ?outErr));
+        modify
+         (heap_w32_update
+           (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                     SCAST(32 signed → 32) MEM_ERR_INVALID_BLKS)))
+     od)
+    (do guard
+         (λs. is_valid_w64 s (PTR_COERCE(64 signed word → 64 word) ?pAddr));
+        a___longlong'param <-
+        gets
+         (λs. sint (UCAST(64 → 64 signed)
+                      (heap_w64 s
+                        (PTR_COERCE(64 signed word → 64 word) ?pAddr))));
+        ret' <- gets_the (os_mem_from_hs.validCreateAddr' a___longlong'param);
+        condition (λs. ret' = 0)
+          (do guard
+               (λs. is_valid_w32 s
+                      (PTR_COERCE(32 signed word → 32 word) ?outErr));
+              modify
+               (heap_w32_update
+                 (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                           SCAST(32 signed → 32) MEM_ERR_INVALID_P_ADDR)))
+           od)
+          (do ret' <- gets_the (os_mem_from_hs.validBlockSize' ?blkSize);
+              condition (λs. ret' = 0)
+                (do guard
+                     (λs. is_valid_w32 s
+                            (PTR_COERCE(32 signed word → 32 word) ?outErr));
+                    modify
+                     (heap_w32_update
+                       (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                                 SCAST(32 signed → 32) MEM_ERR_INVALID_SIZE)))
+                 od)
+                (do guard (λs. is_valid_AnonStruct1' s ?mem);
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 memType_C_update (λa. OBJ_TYPE_MEM)
+                                  (a ?mem))));
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 memAddrPtr_C_update (λa. ?pAddr) (a ?mem))));
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 memNamePtr_C_update (λa. ?pName) (a ?mem))));
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 memBlkSize_C_update (λa. word_of_int ?blkSize)
+                                  (a ?mem))));
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 memNbrMax_C_update (λa. word_of_int ?nBlks)
+                                  (a ?mem))));
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 memNbrFree_C_update (λa. word_of_int ?nBlks)
+                                  (a ?mem))));
+                    nBlks <- return (if 256 < ?nBlks then 256 else ?nBlks);
+                    guard (λs. is_valid_AnonStruct1' s ?mem);
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 freeLen_C_update (λa. word_of_int nBlks)
+                                  (a ?mem))));
+                    i <-
+                    whileLoop (λi s. i < nBlks)
+                      (λi. do guard (λs. i < 256);
+                               guard (λs. 0 ≤ i);
+                               guard
+                                (λs. is_valid_w64 s
+                                       (PTR_COERCE(64 signed word → 64 word)
+ ?pAddr));
+                               guard
+                                (λs. - 9223372036854775808
+                                      ≤ sint
+  (UCAST(64 → 64 signed)
+    (heap_w64 s (PTR_COERCE(64 signed word → 64 word) ?pAddr))) +
+ i * ?blkSize);
+                               guard
+                                (λs. sint (UCAST(64 → 64 signed)
+     (heap_w64 s (PTR_COERCE(64 signed word → 64 word) ?pAddr))) +
+                                      i * ?blkSize
+                                      ≤ 9223372036854775807);
+                               guard
+                                (λs. - 9223372036854775808 ≤ i * ?blkSize);
+                               guard (λs. i * ?blkSize ≤ 9223372036854775807);
+                               guard (λs. is_valid_AnonStruct1' s ?mem);
+                               modify
+                                (λs. heap_AnonStruct1'_update
+                                       (λa. a
+   (?mem :=
+      freeArray_C_update
+       (λa. Arrays.update a (unat (word_of_int i))
+              (UCAST(64 → 64 signed)
+                (heap_w64 s (PTR_COERCE(64 signed word → 64 word) ?pAddr)) +
+               word_of_int i * word_of_int ?blkSize))
+       (a ?mem)))
+                                       s);
+                               return (i + 1)
+                            od)
+                     0;
+                    ret' <- gets_the (os_mem_from_hs.headAddr' ?mem);
+                    guard (λs. is_valid_AnonStruct1' s ?mem);
+                    modify
+                     (heap_AnonStruct1'_update
+                       (λa. a(?mem :=
+                                 memFreeListPtr_C_update (λa. ret')
+                                  (a ?mem))));
+                    guard
+                     (λs. is_valid_w32 s
+                            (PTR_COERCE(32 signed word → 32 word) ?outErr));
+                    modify
+                     (heap_w32_update
+                       (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                                 SCAST(32 signed → 32) MEM_ERR_NONE)))
+                 od)
+           od)
+     od
+
+
+term "os_mem_from_hs.OSMemPut_HS'"
+"os_mem_from_hs.OSMemPut_HS'"
+  :: "AnonStruct1' ptr
+      ⇒ 64 signed word ptr
+         ⇒ 32 signed word ptr ⇒ (lifted_globals, unit) nondet_monad"
+
+thm os_mem_from_hs.OSMemPut_HS'_def
+os_mem_from_hs.OSMemPut_HS' ?pMem ?pBlk ?outErr ≡
+condition (λs. ?pMem = NULL)
+  (do guard
+       (λs. is_valid_w32 s (PTR_COERCE(32 signed word → 32 word) ?outErr));
+      modify
+       (heap_w32_update
+         (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                   SCAST(32 signed → 32) MEM_ERR_INVALID_P_MEM)))
+   od)
+  condition (λs. ?pBlk = NULL)
+    (do guard
+         (λs. is_valid_w32 s (PTR_COERCE(32 signed word → 32 word) ?outErr));
+        modify
+         (heap_w32_update
+           (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                     SCAST(32 signed → 32) MEM_ERR_INVALID_P_BLK)))
+     od)
+    (do guard (λs. is_valid_AnonStruct1' s ?pMem);
+        condition (λs. sint (memNbrMax_C (heap_AnonStruct1' s ?pMem))
+                        ≤ sint (memNbrFree_C (heap_AnonStruct1' s ?pMem)))
+          (do guard
+               (λs. is_valid_w32 s
+                      (PTR_COERCE(32 signed word → 32 word) ?outErr));
+              modify
+               (heap_w32_update
+                 (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                           SCAST(32 signed → 32) MEM_ERR_FULL)))
+           od)
+          (do i <- gets (λs. sint (freeLen_C (heap_AnonStruct1' s ?pMem)));
+              i <-
+              whileLoop (λi s. 0 < i)
+                (λi. do guard (λs. i < 256);
+                         guard (λs. is_valid_AnonStruct1' s ?pMem);
+                         guard (λs. LONG_MIN < i);
+                         modify
+                          (heap_AnonStruct1'_update
+                            (λa. a(?pMem :=
+                                      freeArray_C_update
+                                       (λa.
+   Arrays.update a (unat (word_of_int i)) (a.[unat (word_of_int i - 1)]))
+                                       (a ?pMem))));
+                         return (i - 1)
+                      od)
+               i;
+              guard (λs. is_valid_AnonStruct1' s ?pMem);
+              modify
+               (heap_AnonStruct1'_update
+                 (λa. a(?pMem :=
+                           freeArray_C_update
+                            (λa. Arrays.update a 0
+                                   (UCAST(32 → 64 signed) (ptr_val ?pBlk)))
+                            (a ?pMem))));
+              guard
+               (λs. 0 ≤ 9223372036854775809 +
+                         sint (freeLen_C (heap_AnonStruct1' s ?pMem)));
+              guard
+               (λs. sint (freeLen_C (heap_AnonStruct1' s ?pMem))
+                     ≤ 9223372036854775806);
+              modify
+               (heap_AnonStruct1'_update
+                 (λa. a(?pMem := freeLen_C_update (λa. a + 1) (a ?pMem))));
+              modify
+               (λs. heap_AnonStruct1'_update
+                      (λa. a(?pMem :=
+                                memNbrFree_C_update
+                                 (λa. freeLen_C (heap_AnonStruct1' s ?pMem))
+                                 (a ?pMem)))
+                      s);
+              ret' <- gets_the (os_mem_from_hs.headAddr' ?pMem);
+              guard (λs. is_valid_AnonStruct1' s ?pMem);
+              modify
+               (heap_AnonStruct1'_update
+                 (λa. a(?pMem :=
+                           memFreeListPtr_C_update (λa. ret') (a ?pMem))));
+              guard
+               (λs. is_valid_w32 s
+                      (PTR_COERCE(32 signed word → 32 word) ?outErr));
+              modify
+               (heap_w32_update
+                 (λa. a(PTR_COERCE(32 signed word → 32 word) ?outErr :=
+                           SCAST(32 signed → 32) MEM_ERR_NONE)))
+           od)
+     od)
