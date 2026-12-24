@@ -1,5 +1,4 @@
 session UcosMemProof = HOL +
-  options [quick_and_dirty = true]
 
   theories
     UcosMemAbstract
@@ -10,7 +9,7 @@ session UcosMemProof = HOL +
     UcosMem_Safety_Liveness
 
 session UcosMemCRefinement in "c" = AutoCorres +
-  options [document = false, quick_and_dirty = true]
+  options [document = false]
 
   sessions
     UcosMemProof

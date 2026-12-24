@@ -1,4 +1,4 @@
-﻿## Isabelle
+## Isabelle
 *.aux
 *.log
 *.bbl
@@ -9,3 +9,9 @@
 .browser_info/
 .heaps/
 .output
+
+## CParser / AutoCorres build by-products
+UCOS-*/thy/c/*_output.txt
+UCOS-*/thy/c/umm_types.txt
+UCOS-*/thy/c/*.c
+UCOS-*/thy/c/*.cfuns

@@ -1,0 +1,21 @@
+session Ucos2MemProof = HOL +
+
+  theories
+    Ucos2MemSupport
+    UcosMemAbstract
+    UcosMemModel_H
+    UcosMemRefinement_Helpers
+    UcosMemRefinement
+    UcosMem_Safety_Liveness
+
+session Ucos2MemCRefinement in "c" = AutoCorres +
+  options [document = false]
+
+  sessions
+    Ucos2MemProof
+
+  theories
+    UcosMem_C_Generated_Translation
+    UcosMem_C_Real_Translation
+    UcosMem_C_Refinement
+    UcosMem_EndToEnd_Properties

@@ -147,7 +147,27 @@ lemma blockAddrs_map_step:
 lemma blockAddrs_to_exec_aux [simp]:
   "map (\<lambda>k. of_nat base + of_nat k * of_nat blk_size) [0..<n] =
      map to_exec_addr (block_addrs_from base n blk_size)"
-  sorry
+proof (induct n arbitrary: base)
+  case 0
+  show ?case by simp
+next
+  case (Suc n)
+  (* passing to the next block shifts every index by one block size *)
+  have shift: "map (\<lambda>k. (of_nat base :: exec_addr) + of_nat k * of_nat blk_size) (map Suc [0..<n]) =
+               map (\<lambda>k. of_nat base + of_nat (Suc k) * of_nat blk_size) [0..<n]"
+    by (induction n) simp_all
+  have "map (\<lambda>k. (of_nat base :: exec_addr) + of_nat k * of_nat blk_size) [0..<Suc n] =
+        of_nat base # map (\<lambda>k. of_nat base + of_nat k * of_nat blk_size) (map Suc [0..<n])"
+    by (simp del: upt_Suc add: upt_conv_Cons map_Suc_upt)
+  also have "\<dots> =
+        of_nat base # map (\<lambda>k. of_nat (base + blk_size) + of_nat k * of_nat blk_size) [0..<n]"
+    by (simp add: shift algebra_simps)
+  also have "\<dots> = of_nat base # map to_exec_addr (block_addrs_from (base + blk_size) n blk_size)"
+    by (simp only: Suc.hyps)
+  also have "\<dots> = map to_exec_addr (block_addrs_from base (Suc n) blk_size)"
+    by (simp add: to_exec_addr_def)
+  finally show ?case .
+qed
 
 
 lemma blockAddrs_to_exec [simp]:
