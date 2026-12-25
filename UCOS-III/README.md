@@ -24,7 +24,6 @@ thy/                                  Isabelle/HOL theory files
 c_refine/                             C sources verified at the C level
   c_generated/os_mem_from_hs.c        Implementation generated from the executable specification
   c_real/os_mem_real_slice.c          Memory-management slice of the real uC/OS-III source (os_mem.c, os.h)
-  scripts/extract_os_mem_relevant.sh  Regenerates the real-source slice from a uC/OS-III source tree
 ```
 
 ## Sessions
@@ -39,12 +38,6 @@ c_refine/                             C sources verified at the C level
 The C-level theories translate the two C files under `c_refine/` with AutoCorres. They are
 the memory-management unit only, rewritten into the strict C subset accepted by the seL4 C
 parser (no preprocessor conditionals, no `++`/`--`, no `goto`, no recursion).
-`c_refine/scripts/extract_os_mem_relevant.sh` regenerates `os_mem_real_slice.c` from a
-uC/OS-III source tree:
-
-```bash
-UCOS_III_SOURCE=/path/to/Source c_refine/scripts/extract_os_mem_relevant.sh
-```
 
 ## Requirements
 
