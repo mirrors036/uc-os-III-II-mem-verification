@@ -8,6 +8,10 @@ It contains the Isabelle/HOL developments for the memory partition management of
 uC/OS-III and uC/OS-II, together with the complete prompts used by the system
 (Appendix A of the paper).
 
+![Operating system kernel formal verification framework](docs/figures/fig1-framework.png)
+
+*Figure 1: Operating system kernel formal verification framework.*
+
 ## Contents
 
 | Directory | Description |
@@ -18,15 +22,34 @@ uC/OS-III and uC/OS-II, together with the complete prompts used by the system
 
 ## Proof architecture
 
-Both developments follow the same layered architecture:
+Both developments follow the refinement-based architecture shown in Figure 1.
+Four Isabelle/HOL layers form the main chain: the abstract specification is
+connected by machine-checked refinement proofs to an executable specification
+and then to two C-level implementations. The right-hand side of the figure shows
+how the lower three layers are constructed from a Haskell prototype, generated C
+code, and a slice of the real kernel C code.
 
-| Layer | Theory | Content |
+### Verification layers
+
+| Isabelle/HOL layer | Theory | Origin and content |
 | --- | --- | --- |
-| Abstract model | `UcosMemAbstract.thy` | Partition state, `create`/`get`/`put` operations, error codes |
-| Executable specification | `UcosMemModel_H.thy` | Executable model of the kernel's memory control block and operations |
-| Refinement I | `UcosMemRefinement.thy`, `UcosMemRefinement_Helpers.thy`, `UcosMemSupport.thy` / `Ucos2MemSupport.thy` | The executable specification refines the abstract model |
-| Safety and liveness | `UcosMem_Safety_Liveness.thy` | Error codes and progress properties on both levels |
-| C level | `thy/c/` | AutoCorres translations of the generated and of the real C code, generated C vs. executable specification, generated C vs. real C, composite refinement, end-to-end properties |
+| Abstract Specification | `UcosMemAbstract.thy` | Hand-written from the official uC/OS documentation; defines the partition state, the `create`/`get`/`put` operations, error codes, and invariants. It is the trust root of the refinement chain. |
+| Executable Specification | `UcosMemModel_H.thy` | Translated from a Haskell prototype by the seL4 `haskell-translator`. The prototype models the kernel's memory control block and operations as an executable specification. |
+| Executable Implementation | `c/UcosMem_C_Generated_Translation.thy` | AutoCorres translation of the generated C code, produced through `c-parser` and `AutoCorres`. The generated C code corresponds to the Haskell prototype. |
+| Source Implementation | `c/UcosMem_C_Real_Translation.thy` | AutoCorres translation of the real C slice, produced through `c-parser` and `AutoCorres`. The slice is taken from the uC/OS-III or uC/OS-II memory management code. |
+
+### Refinement proofs and properties
+
+On top of the four layers, the following theories establish the refinement chain
+and the end-to-end properties.
+
+| Proof layer | Theory | What it establishes |
+| --- | --- | --- |
+| Refinement I | `UcosMemRefinement.thy` | The Executable Specification refines the Abstract Specification. |
+| Safety and liveness | `UcosMem_Safety_Liveness.thy` | Error-code correctness and progress properties on both specification levels. |
+| Refinement II | `c/UcosMem_C_Refinement.thy` | The Executable Implementation refines the Executable Specification, and the Source Implementation matches the Executable Implementation (generated C versus real C). |
+| End-to-end properties | `c/UcosMem_EndToEnd_Properties.thy` | Composite refinement and transfer of the top-level guarantees to the real C implementation. |
+| Shared auxiliary lemmas | `UcosMemRefinement_Helpers.thy`, `UcosMemSupport.thy` (uC/OS-III), `Ucos2MemSupport.thy` (uC/OS-II) | Shared lemmas and supporting definitions used by the refinement and end-to-end proofs. |
 
 Each development is organised as two Isabelle sessions:
 
